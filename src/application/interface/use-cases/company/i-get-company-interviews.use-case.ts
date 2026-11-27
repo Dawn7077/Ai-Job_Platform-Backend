@@ -1,5 +1,11 @@
-import { Interview } from '../../../../domain/entities/interview.entity';
+import { ScheduledCompanyInterviewDetails } from '../../../../domain/repositories/i-interview.repository';
+import {
+  GetCompanyInterviewDTO,
+  PaginatedCompanyInterviewResult,
+} from '../../../dtos/company/get-all-company-interviews.dto';
 
 export interface IGetCompanyInterviewUC {
-  execute(companyId: string): Promise<Interview[]>;
+  execute(
+    dto: GetCompanyInterviewDTO
+  ): Promise<PaginatedCompanyInterviewResult<ScheduledCompanyInterviewDetails>>;
 }

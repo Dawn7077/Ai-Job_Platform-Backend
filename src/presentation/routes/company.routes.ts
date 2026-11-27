@@ -100,6 +100,12 @@ export function CompanyRouter(
       companyController.submitEvaluation(req, res, next);
     }
   );
+  router.delete(
+    '/interview/:id',
+    (req: Request, res: Response, next: NextFunction) => {
+      companyController.deleteInterview(req, res, next);
+    }
+  );
   //candidate routes
   router.get(
     '/candidates',

@@ -41,7 +41,7 @@ export class SubmitCompanyReviewUsecase implements ISubmitCompanyReviewUsecase {
       reviewText: dto.reviewText,
     });
 
-    const savedReview = await this.reviewRepo.create(newReview);
+    const savedReview = await this.reviewRepo.upsert(newReview);
 
     //create a new review and recalculate the company profile internal data
 

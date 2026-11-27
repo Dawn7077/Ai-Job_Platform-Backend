@@ -13,6 +13,7 @@ export class GetAllCandidatesUseCase implements IGetAllCandidatesUseCase {
 
   async execute(params: GetCandidatesCompanyIdDTO) {
     const results = await this.profileRepo.findCandidates(params);
+    // console.log('results',results);
     return {
       total: results.total,
       page: results.page,

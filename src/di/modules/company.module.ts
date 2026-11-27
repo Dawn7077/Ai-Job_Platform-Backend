@@ -29,6 +29,9 @@ import { AnalyzeCandidateResumeUseCase } from '../../application/agent/use-case/
 import { SubmitCandidateReviewUseCase } from '../../application/use-case/company/submit-candidate-review.use-case';
 import { GetCompanyReviewsUseCase } from '../../application/use-case/company/get-company-review.use-case';
 import { BatchScreenWorkFlowTool } from '../../application/agent/tools/company/batch-screening.tool';
+import { GetCompanyJobsAgentUseCase } from '../../application/agent/use-case/get-company-jobs.agent.use-case';
+import { GetApplicationsByJobIdAnalystUseCase } from '../../application/agent/use-case/get-applications-by-job-id-analyst.use-case';
+import { DeleteCompanyInterviewUC } from '../../application/use-case/interview/delete-interview.use-case';
 
 export const companyModule = new ContainerModule(({ bind }) => {
   bind(TYPES.ICompanyProfileRepo)
@@ -41,6 +44,10 @@ export const companyModule = new ContainerModule(({ bind }) => {
   // ai agent
   bind(TYPES.ICompanyAnalystAgent).to(CompanyAnalystAgent);
   bind(TYPES.BatchScreenWorkFlowTool).to(BatchScreenWorkFlowTool);
+  bind(TYPES.IGetCompanyJobsAgentUseCase).to(GetCompanyJobsAgentUseCase);
+  bind(TYPES.IGetApplicationsByJobIdAnalystUseCase).to(
+    GetApplicationsByJobIdAnalystUseCase
+  );
 
   // use cases
   bind(TYPES.ICompanyAnalystChatUseCase).to(CompanyAnalystChatUseCase);
@@ -56,6 +63,7 @@ export const companyModule = new ContainerModule(({ bind }) => {
   bind(TYPES.IScheduleInterviewUC).to(ScheduleInterviewUC);
   bind(TYPES.IGetInterviewByRoomKeyUC).to(GetInterviewByRoomKeyUC);
   bind(TYPES.ISubmitInterviewEvaluationUC).to(SubmitInterviewEvaluationUC);
+  bind(TYPES.IDeleteCompanyInterviewUC).to(DeleteCompanyInterviewUC);
   bind(TYPES.ISaveProfileCompanyUC).to(SaveCompanyProfileUseCase);
   bind(TYPES.IGetProfileCompanyUC).to(GetCompanyProfileUseCase);
   bind(TYPES.IGetCompanyInterviewUC).to(GetCompanyInterviewUC);

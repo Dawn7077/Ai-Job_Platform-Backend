@@ -32,7 +32,7 @@ export class SaveCandidateProfile implements ISaveCandidateProfile {
         ErrorCode.BAD_REQUEST
       );
     }
-    //returns candidateProfile()
+    console.log('saving profile data...');
     return await this.profileRepo.upsertProfile(userId, profileData);
   }
 }

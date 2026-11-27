@@ -44,6 +44,10 @@ import { IJobMatchAiAnalysisUseCase } from '../../application/agent/interfaces/i
 import { JobAiMatchAnalysisSchema } from '../../application/dtos/agent/job-ai-match-analysis.dto';
 import { IGetCandidateReviewsUseCase } from '../../application/interface/use-cases/candidate/i-get-candidate-reviews.use-case';
 import { GetCandidateReviewsSchema } from '../../application/dtos/candidate/get-reviews.dto';
+import { IGetAllCompanyListUseCase } from '../../application/interface/use-cases/candidate/i-get-all-company-list.use-case';
+import { IGetCompanyProfileForCandidateUseCase } from '../../application/interface/use-cases/candidate/i-get-company-profile.use-case';
+import { GetCompanyDetailsSchema } from '../../application/dtos/candidate/get-company-profile-details.dto';
+import { GetCompanyListSchema } from '../../application/dtos/candidate/get-company-list.dto';
 
 @injectable()
 export class CandidateController {
@@ -82,6 +86,11 @@ export class CandidateController {
     private getJobAiAnalysisUsecase: IJobMatchAiAnalysisUseCase,
     @inject(TYPES.ISubmitCompanyReviewUsecase)
     private submitCompanyReviewUsecase: ISubmitCompanyReviewUsecase,
+
+    @inject(TYPES.IGetAllCompanyListUseCase)
+    private getAllCompanyListUseCase: IGetAllCompanyListUseCase,
+    @inject(TYPES.IGetCompanyProfileForCandidateUseCase)
+    private getCompanyProfileUseCase: IGetCompanyProfileForCandidateUseCase,
     @inject(TYPES.IGetCandidateReviewsUseCase)
     private getCandidateReviewsUseCase: IGetCandidateReviewsUseCase
   ) {}
@@ -124,12 +133,22 @@ export class CandidateController {
 
   async getChatSessions(req: Request, res: Response, next: NextFunction) {
     try {
+      const userId = req.user?.userId;
+      if (!userId) {
+        return ResponseHelper.error(
+          res,
+          StatusCode.BAD_REQUEST,
+          'User not authorized'
+        );
+      }
       const dto = GetCandidateChatSessionsSchema.parse({
-        userId: req.params.userId,
+        userId,
       });
 
       const rawSessions = await this.getChatSessionsUseCase.execute(dto);
       const sessions = rawSessions.map((session) => session.toJSON());
+
+      console.log('DEBUG controllerChatsesions: Found records ->', sessions);
       return ResponseHelper.success(res, StatusCode.OK, {
         data: sessions,
       });
@@ -343,6 +362,7 @@ export class CandidateController {
   async getAllInterviews(req: Request, res: Response, next: NextFunction) {
     try {
       const candidateId = req.user?.userId;
+      const { page, limit, search } = req.query;
       if (!candidateId) {
         return ResponseHelper.error(
           res,
@@ -350,8 +370,12 @@ export class CandidateController {
           'User Id is required'
         );
       }
-      const interviews =
-        await this.getCandidateInterviewUseCase.execute(candidateId);
+      const interviews = await this.getCandidateInterviewUseCase.execute({
+        candidateId,
+        page: page ? Number(page) : 1,
+        limit: limit ? Number(limit) : 10,
+        search: typeof search === 'string' ? search : '',
+      });
 
       return ResponseHelper.success(res, StatusCode.OK, {
         interviews,
@@ -493,7 +517,6 @@ export class CandidateController {
     try {
       const candidateId = req.user?.userId;
       const dto = SubmitCompanyReviewSchema.parse({ ...req.body, candidateId });
-
       const result = await this.submitCompanyReviewUsecase.execute(dto);
 
       return ResponseHelper.success(
@@ -534,6 +557,39 @@ export class CandidateController {
 
       return ResponseHelper.success(res, StatusCode.OK, {
         reviews: reviews,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+  async getAllCompanyList(req: Request, res: Response, next: NextFunction) {
+    try {
+      // const candidateId = req.user?.userId;
+      const dto = GetCompanyListSchema.parse(req.query);
+
+      const results = await this.getAllCompanyListUseCase.execute(dto);
+
+      return ResponseHelper.success(res, StatusCode.OK, {
+        results: results,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+  async getCompanyProfileDetails(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) {
+    try {
+      // const candidateId = req.user?.userId;
+      const { companyId } = req.params;
+      const dto = GetCompanyDetailsSchema.parse({ companyId });
+
+      const result = await this.getCompanyProfileUseCase.execute(dto);
+
+      return ResponseHelper.success(res, StatusCode.OK, {
+        result: result,
       });
     } catch (error) {
       next(error);

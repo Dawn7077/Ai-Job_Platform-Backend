@@ -23,4 +23,5 @@ export const CompanyMessages = {
   APPLICATION_NOT_BELONG_TO_JOB:
     'This Application dosent belong to this job posting.',
   INVALID_STATE_FOR_REAPPLICATION: 'Invalid account state for reapplication',
+  INVALID_QUERY: 'Invalid query parameters',
 } as const;

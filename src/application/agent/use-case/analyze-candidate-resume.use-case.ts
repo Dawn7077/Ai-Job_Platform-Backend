@@ -65,7 +65,7 @@ export class AnalyzeCandidateResumeUseCase implements IAnalyzeCandidateResumeUse
 
     const matchScore = calculateCandidateJobMatchScore(candidateProfile, job);
     const candidateReviews = await this.candidateReviewRepo.findByCompanyId(
-      dto.candidateId
+      dto.companyId
     );
 
     const reviewText = candidateReviews
@@ -83,11 +83,14 @@ export class AnalyzeCandidateResumeUseCase implements IAnalyzeCandidateResumeUse
     );
     const aiResponse = await aiModel.invoke(prompt);
 
-    let parseJSON;
+    let parseJSON: any = null;
     try {
-      const cleanedContent = String(aiResponse)
-        .replace(/```json|```/g, '')
-        .trim();
+      const rawContent =
+        typeof aiResponse?.content === 'string'
+          ? aiResponse?.content
+          : JSON.stringify(aiResponse?.content ?? '');
+
+      const cleanedContent = rawContent.replace(/```json|```/g, '').trim();
       parseJSON = JSON.parse(cleanedContent);
     } catch (error) {
       logger.error(
@@ -103,6 +106,8 @@ export class AnalyzeCandidateResumeUseCase implements IAnalyzeCandidateResumeUse
 
     //if you need to store the feedbacks store it in candidate reviews
     //needs to store analysis so that token cost optimaization with idempotency and rerunning with new db table
+
+    console.log('AnalyzeCandidateResumeUseCase=>🟧🟥', parseJSON); // i tried parseJson its undefined but not ai response
 
     return {
       candidateId: dto.candidateId,

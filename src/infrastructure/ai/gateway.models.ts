@@ -16,7 +16,7 @@ export class GatewayModels {
     });
 
     this.fallbackModel = new ChatGroq({
-      apiKey: process.env.GROQ_LLM_API_KEY ?? '',
+      apiKey: process.env.GROQ_LLM_API_KEY1 ?? '',
       model: 'openai/gpt-oss-120b',
     });
 

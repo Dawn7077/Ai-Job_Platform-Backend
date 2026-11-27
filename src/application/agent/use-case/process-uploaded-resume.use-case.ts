@@ -39,14 +39,29 @@ export class ProcessResumeUseCase implements IProcessResumeUseCase {
             Return ONLY a JSON object strictly matching this format(no markdown formatting or extra prose):
             {
                 "skills":["string"],
-                "experience":[{"company":"string","role":"string","duration":"string","summary":"string"}],
-                "education":[{"institution":"string","degree":"string","year":"string"},],
+                "experience":[
+                  {
+                    "title":"string",
+                    "company":"string",
+                    "startDate": "string",
+                    "endDate": "string",
+                    "description":"string"
+                  }
+                ],
+                "education":[
+                  {
+                    "degree": "string",
+                    "institution": "string",
+                    "startYear": "string",
+                    "endYear": "string"
+                  }
+                ],
                 "bio":"string short professional headline/summary",
                 "atsAnalysis":{
-                    "score":85,
-                    "strengths":["string"],
-                    "improvements":["string"],
-                    "suggestions":["string"],
+                  "score":85,
+                  "strengths":["string"],
+                  "improvements":["string"],
+                  "suggestions":["string"],
                 }
             }
 
@@ -89,7 +104,7 @@ export class ProcessResumeUseCase implements IProcessResumeUseCase {
       skills: candidateSkills,
       experience: parsedJSON.experience || [],
       education: parsedJSON.education || [],
-      bio: parsedJSON.bio || [],
+      bio: parsedJSON.bio || '',
       resumeKey: fileKey,
     });
 

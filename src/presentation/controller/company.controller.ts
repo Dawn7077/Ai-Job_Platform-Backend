@@ -50,6 +50,11 @@ import { GetCompanyReviewsSchema } from '../../application/dtos/company/get-comp
 import { IGetCompanyReviewsUseCase } from '../../application/interface/use-cases/company/i-get-company-reviews.use-case';
 import { ICompanyAnalystChatUseCase } from '../../application/interface/use-cases/company/i-company-analyst-chat.use-case';
 import { AnalystChatSchema } from '../../application/dtos/company/company-analyst-chat.dto';
+import { GetCompanyInterviewSchema } from '../../application/dtos/company/get-all-company-interviews.dto';
+import { GetCompanyApplicationsByJobIdSchema } from '../../application/dtos/company/get-applications-by-job-id.dto';
+import { GetCompanyJobsSchema } from '../../application/dtos/company/get-company-jobs.dto';
+import { IDeleteCompanyInterviewUC } from '../../application/interface/use-cases/company/i-delete-company-interview.use-case';
+import { DeleteInterviewParamSchema } from '../../application/dtos/company/delete-interview.dto';
 
 @injectable()
 export class CompanyController {
@@ -80,6 +85,8 @@ export class CompanyController {
     private getProfileUseCase: IGetProfileCompanyUC,
     @inject(TYPES.IGetCompanyInterviewUC)
     private getCompanyInterviewUC: IGetCompanyInterviewUC,
+    @inject(TYPES.IDeleteCompanyInterviewUC)
+    private deleteCompanyInterviewUC: IDeleteCompanyInterviewUC,
     @inject(TYPES.IGetAllCandidatesUseCase)
     private getAllCandidatesUseCase: IGetAllCandidatesUseCase,
     @inject(TYPES.IGetCandidateDetailsUseCase)
@@ -185,11 +192,25 @@ export class CompanyController {
           CompanyMessages.UNAUTHORIZED
         );
       }
+      const dto = GetCompanyJobsSchema.safeParse({
+        companyId,
+        page: req.query.page,
+        search: req.query.search,
+        limit: req.query.limit,
+      });
 
-      const data = await this.getJobsUseCase.execute(companyId);
+      if (!dto.success) {
+        return ResponseHelper.error(
+          res,
+          StatusCode.BAD_REQUEST,
+          CompanyMessages.INVALID_QUERY
+        );
+      }
+
+      const results = await this.getJobsUseCase.execute(dto.data);
 
       return ResponseHelper.success(res, StatusCode.OK, {
-        data: data.jobList,
+        results,
       });
     } catch (error) {
       next(error);
@@ -255,7 +276,7 @@ export class CompanyController {
 
       return ResponseHelper.success(
         res,
-        StatusCode.CREATED,
+        StatusCode.OK,
         CompanyMessages.SUCCESSFUL_JOB_DELETE
       );
     } catch (error) {
@@ -270,19 +291,23 @@ export class CompanyController {
   ) => {
     try {
       const companyId = req.user?.userId;
-      const dto = GetCompanyApplicationsSchema.parse({ companyId });
-      if (!companyId) {
+      const dto = GetCompanyApplicationsSchema.safeParse({
+        companyId,
+        page: req.query.page,
+        limit: req.query.limit,
+        search: req.query.search,
+      });
+      if (!companyId || !dto.success) {
         return ResponseHelper.error(
           res,
           StatusCode.UNAUTHORIZED,
           CompanyMessages.UNAUTHORIZED
         );
       }
-      const applications = await this.getAllapplicationUseCase.execute(dto);
-      const results = applications.map((app) => app.toJSON());
+      const results = await this.getAllapplicationUseCase.execute(dto.data);
 
       return ResponseHelper.success(res, StatusCode.OK, {
-        applications: results,
+        results,
       });
     } catch (error) {
       next(error);
@@ -297,7 +322,6 @@ export class CompanyController {
     try {
       const companyId = req.user?.userId;
       const { jobId } = req.params;
-      const { status } = req.body;
 
       if (!companyId) {
         return ResponseHelper.error(
@@ -313,14 +337,27 @@ export class CompanyController {
           CompanyMessages.INVALID_JOB_ID
         );
 
-      const applications = await this.getApplicationsByJobIdUC.execute(
+      const dto = GetCompanyApplicationsByJobIdSchema.safeParse({
         companyId,
         jobId,
-        status
-      );
+        status: req.query.status,
+        page: req.query.page,
+        limit: req.query.limit,
+      });
+
+      if (!dto.success) {
+        return ResponseHelper.error(
+          res,
+          StatusCode.BAD_REQUEST,
+          CompanyMessages.INVALID_QUERY
+        );
+      }
+      console.log('getapplicationsbyJOBID->hit');
+
+      const results = await this.getApplicationsByJobIdUC.execute(dto.data);
 
       return ResponseHelper.success(res, StatusCode.OK, {
-        applications,
+        results,
       });
     } catch (error) {
       next(error);
@@ -365,7 +402,7 @@ export class CompanyController {
       );
 
       return ResponseHelper.success(res, StatusCode.OK, {
-        application: application.toJSON(),
+        application: application,
       });
     } catch (error) {
       next(error);
@@ -530,18 +567,44 @@ export class CompanyController {
     next: NextFunction
   ) => {
     try {
-      const companyId = req.user?.userId;
-      if (!companyId) {
+      const dto = GetCompanyInterviewSchema.safeParse({
+        companyId: req.user?.userId,
+        page: req.query.page,
+        limit: req.query.limit,
+        search: req.query.search,
+      });
+      if (!dto.success) {
         return ResponseHelper.error(
           res,
           StatusCode.BAD_REQUEST,
-          CompanyMessages.MISSING_ID
+          dto.error.issues[0]?.message ?? CompanyMessages.MISSING_ID
         );
       }
-      const interviews = await this.getCompanyInterviewUC.execute(companyId);
-
+      const result = await this.getCompanyInterviewUC.execute(dto.data);
       return ResponseHelper.success(res, StatusCode.OK, {
-        interviews,
+        result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  deleteInterview = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const dto = DeleteInterviewParamSchema.safeParse({
+        id: req.params.id,
+        companyId: req.user?.userId,
+      });
+      if (!dto.success) {
+        return ResponseHelper.error(
+          res,
+          StatusCode.BAD_REQUEST,
+          dto.error.issues[0]?.message ?? CompanyMessages.MISSING_ID
+        );
+      }
+      const result = await this.deleteCompanyInterviewUC.execute(dto.data);
+      return ResponseHelper.success(res, StatusCode.OK, {
+        result,
       });
     } catch (error) {
       next(error);
@@ -554,7 +617,6 @@ export class CompanyController {
     next: NextFunction
   ) => {
     try {
-      console.log('get canidates hit=>');
       const companyId = req.user?.userId;
       if (!companyId) {
         return ResponseHelper.error(
@@ -669,6 +731,7 @@ export class CompanyController {
         companyId,
         candidateId,
       });
+      console.log('submit candidateReview hit');
 
       const result = await this.submitCandidateReviewUseCase.execute(dto);
 

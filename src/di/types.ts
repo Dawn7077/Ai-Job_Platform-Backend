@@ -62,7 +62,12 @@ export const TYPES = {
   IGetProfileCanidateUseCase: 'IGetProfileCanidateUseCase',
   ISaveCandidateProfile: Symbol.for('ISaveCandidateProfile'),
 
+  IEvaluateJobOpportunityUseCase: Symbol.for('IEvaluateJobOpportunityUseCase'),
   IGetCandidateInterviewUC: Symbol.for('IGetCandidateInterviewUC'),
+  IGetAllCompanyListUseCase: Symbol.for('IGetAllCompanyListUseCase'),
+  IGetCompanyProfileForCandidateUseCase: Symbol.for(
+    'IGetCompanyProfileForCandidateUseCase'
+  ),
 
   // mock interview
   IStartMockInterviewUseCase: Symbol.for('IStartMockInterviewUseCase'),
@@ -89,6 +94,11 @@ export const TYPES = {
   ISubmitCompanyReviewUsecase: Symbol.for('ISubmitCompanyReviewUsecase'),
   IGetCandidateReviewsUseCase: Symbol.for('IGetCandidateReviewsUseCase'),
 
+  IGetCompanyJobsAgentUseCase: Symbol.for('IGetCompanyJobsAgentUseCase'),
+  IGetApplicationsByJobIdAnalystUseCase: Symbol.for(
+    'IGetApplicationsByJobIdAnalystUseCase'
+  ),
+
   // Company Use Cases
   ICreateJob: Symbol.for('ICreateJob'),
   IUpdateJobUseCase: Symbol.for('IUpdateJobUseCase'),
@@ -111,6 +121,7 @@ export const TYPES = {
   IAnalyzeCandidateResumeUseCase: Symbol.for('IAnalyzeCandidateResumeUseCase'),
   ISubmitCandidateReviewUseCase: Symbol.for('ISubmitCandidateReviewUseCase'),
   IGetCompanyReviewsUseCase: Symbol.for('IGetCompanyReviewsUseCase'),
+  IDeleteCompanyInterviewUC: Symbol.for('IDeleteCompanyInterviewUC'),
 
   // Admin Use Case
   IGetPendingUsersUseCase: Symbol.for('IGetPendingUsersUseCase'),

@@ -18,6 +18,7 @@ export interface ICompanyReviewRepository {
   updateCompanyProfileInternal(
     dto: updateCompanyProfileInternalDTO
   ): Promise<void>;
+  upsert(review: CompanyReview): Promise<CompanyReview>;
   // updateCompanyProfileInternal(
   //   companyId: string,
   //   metrics: {

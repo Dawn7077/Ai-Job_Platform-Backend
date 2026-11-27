@@ -32,8 +32,10 @@ export class SubmitCandidateReviewUseCase implements ISubmitCandidateReviewUseCa
       );
     }
 
+    const profileId = candidateProfile.id;
+
     const review = new CandidateReview({
-      candidateId: dto.candidateId,
+      candidateId: profileId ?? dto.candidateId,
       companyId: dto.companyId,
       technicalScore: dto.technicalScore,
       cultureScore: dto.cultureScore,
@@ -45,7 +47,7 @@ export class SubmitCandidateReviewUseCase implements ISubmitCandidateReviewUseCa
     const savedReview = await this.candidateReviewRepo.create(review);
 
     const allReview = await this.candidateReviewRepo.findByCandidateId(
-      dto.candidateId
+      profileId ?? dto.candidateId
     );
 
     const totalReviewCount = allReview.length;
@@ -79,7 +81,7 @@ export class SubmitCandidateReviewUseCase implements ISubmitCandidateReviewUseCa
       };
 
       await this.candidateReviewRepo.updateCandidateProfileInternal({
-        candidateId: dto.candidateId,
+        candidateId: profileId ?? dto.candidateId,
         metrics: metrics,
       });
     }

@@ -44,6 +44,9 @@ import { JobMatchAiAnalysisUseCase } from '../../application/agent/use-case/job-
 import { SubmitCompanyReviewUsecase } from '../../application/use-case/candidate/submit-company-reviews.use-case';
 import { GetCandidateReviewsUseCase } from '../../application/use-case/candidate/get-candidate-review';
 import { PrismaCandidateReviewRepo } from '../../infrastructure/db/prisma/prisma-candidate-review.repository';
+import { GetCompanyProfileForCandidateUseCase } from '../../application/use-case/candidate/get-company-profile.use-case';
+import { GetAllCompanyListUseCase } from '../../application/use-case/candidate/get-all-company-list.use-case';
+import { EvaluateJobOpportunityUseCase } from '../../application/agent/use-case/evaluate-oppurtunity.use-case';
 
 export const candidateModule = new ContainerModule(({ bind }) => {
   bind(TYPES.MockInterviewSocketGateway).to(MockInterviewSocketGateway);
@@ -88,6 +91,7 @@ export const candidateModule = new ContainerModule(({ bind }) => {
   bind(TYPES.IGetResumeTextUseCase).to(GetResumeTextUseCase);
   bind(TYPES.IMentorChatUseCase).to(MentorChatUseCase);
   bind(TYPES.IStartMockInterviewUseCase).to(StartMockInterviewUseCase);
+  bind(TYPES.IEvaluateJobOpportunityUseCase).to(EvaluateJobOpportunityUseCase);
   bind(TYPES.ISubmitMockInterviewMessageUseCase).to(
     SubmitMockInterviewMessageUseCase
   );
@@ -98,6 +102,10 @@ export const candidateModule = new ContainerModule(({ bind }) => {
   bind(TYPES.IJobMatchAiAnalysisUseCase).to(JobMatchAiAnalysisUseCase);
   bind(TYPES.ISubmitCompanyReviewUsecase).to(SubmitCompanyReviewUsecase);
   bind(TYPES.IGetCandidateReviewsUseCase).to(GetCandidateReviewsUseCase);
+  bind(TYPES.IGetAllCompanyListUseCase).to(GetAllCompanyListUseCase);
+  bind(TYPES.IGetCompanyProfileForCandidateUseCase).to(
+    GetCompanyProfileForCandidateUseCase
+  );
 
   // controller
   bind(TYPES.CandidateController).to(CandidateController);

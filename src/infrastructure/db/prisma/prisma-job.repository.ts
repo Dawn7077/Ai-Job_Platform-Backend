@@ -108,4 +108,55 @@ export class PrismaJobRepository
 
     return JobMapper.toDomain(udpatedRecord);
   }
+
+  async findPaginatedByCompanyId(params: {
+    companyId: string;
+    search: string;
+    page: number;
+    limit: number;
+  }) {
+    const { companyId, search = '', page = 1, limit = 10 } = params;
+    const skip = (page - 1) * limit;
+    const trimmedSearch = search.trim();
+
+    const where = {
+      companyId,
+      ...(trimmedSearch
+        ? {
+            OR: [
+              {
+                title: {
+                  contains: trimmedSearch,
+                },
+              },
+              {
+                description: {
+                  contains: trimmedSearch,
+                },
+              },
+            ],
+          }
+        : {}),
+    };
+
+    const [records, total] = await Promise.all([
+      this.prisma.job.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+      }),
+      this.prisma.job.count({ where }),
+    ]);
+
+    const items = records.map((record) => JobMapper.toDomain(record).toJSON());
+
+    return {
+      items,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit) || 1,
+    };
+  }
 }

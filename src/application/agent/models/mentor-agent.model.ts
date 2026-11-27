@@ -8,7 +8,7 @@ import { IVectorSearchService } from '../../interface/services/i-vector-search.s
 import { IApplyJobUseCase } from '../../interface/use-cases/candidate/i-apply-job.use-case';
 import { IGetCandidateALLAppications } from '../../interface/use-cases/candidate/i-get-candidate-all-applications.use-case';
 import { IGetCandidateApplication } from '../../interface/use-cases/candidate/i-get-candidate-application.use-case';
-import { createGetUserApplicationsTool } from '../tools/get-user-applications.tool';
+import { createGetUserApplicationsTool } from '../tools/candidate/get-user-applications.tool';
 import { createGetApplicationDetailsTool } from '../tools/get-application-details.tool';
 import { IGetProfileCandidateUseCase } from '../../interface/use-cases/candidate/i-get-profile-candidate.use-case';
 import { createGetProfileCandidateTool } from '../tools/get-candidate-profile.tool';
@@ -21,6 +21,8 @@ import { MongoClient } from 'mongodb';
 import { IApplicationRepository } from '../../../domain/repositories/i-application.repository';
 import { createSearchJobTool } from '../tools/candidate/search-job.tool';
 import { createApplyJobTool } from '../tools/candidate/apply-job.tool';
+import { createEvaluateJobOpportunityTool } from '../tools/candidate/evaluate-job-oppurtunity.tool';
+import { IEvaluateJobOpportunityUseCase } from '../interfaces/i-evaluate-job-opportunity.use-case';
 
 @injectable()
 export class MentorAgent implements IMentorAgent {
@@ -41,6 +43,8 @@ export class MentorAgent implements IMentorAgent {
     getProfileCandidateUseCase: IGetProfileCandidateUseCase,
     @inject(TYPES.IGetResumeTextUseCase)
     getResumeTextUseCase: IGetResumeTextUseCase,
+    @inject(TYPES.IEvaluateJobOpportunityUseCase)
+    evaluateJobOpportunityUseCase: IEvaluateJobOpportunityUseCase,
     @inject(TYPES.IApplicationRepo) applicationRepo: IApplicationRepository
   ) {
     const searchJobTool = createSearchJobTool(vectorSearchService);
@@ -56,6 +60,10 @@ export class MentorAgent implements IMentorAgent {
     );
     const analyzeResumeTool = createAnalyzeResumeTool(getResumeTextUseCase);
 
+    const evaluateJobOpportunityTool = createEvaluateJobOpportunityTool(
+      evaluateJobOpportunityUseCase
+    );
+
     const tools = [
       searchJobTool,
       applyJobTool,
@@ -63,12 +71,13 @@ export class MentorAgent implements IMentorAgent {
       getApplicationDetailsTool,
       getProfileCandidateTool,
       analyzeResumeTool,
+      evaluateJobOpportunityTool,
     ];
 
     const _modelWithTools = aiGateway.getModelWithTool(tools);
 
     console.log(
-      'REGISTERED TOOLS:',
+      'REGISTERED MENTOR TOOLS:',
       tools.map((tool) => tool.name)
     );
 

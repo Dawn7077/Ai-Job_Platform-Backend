@@ -1,5 +1,8 @@
 import { PrismaClient } from '@prisma/client';
-import { ICompanyProfileRepo } from '../../../domain/repositories/i-company-profile.repository';
+import {
+  CompanyProfileItem,
+  ICompanyProfileRepo,
+} from '../../../domain/repositories/i-company-profile.repository';
 import {
   CompanyProfile,
   CompanyProfileProps,
@@ -36,6 +39,11 @@ export class PrismaCompanyProfileRepo
     return CompanyProfileMapper.toDomain(raw);
   }
 
+  async findAll(): Promise<CompanyProfile[]> {
+    const rawList = await this.prisma.companyProfile.findMany();
+    return rawList.map((raw) => CompanyProfileMapper.toDomain(raw));
+  }
+
   async upsertProfile(
     userId: string,
     data: Partial<CompanyProfileProps>
@@ -66,5 +74,65 @@ export class PrismaCompanyProfileRepo
     });
 
     return CompanyProfileMapper.toDomain(raw);
+  }
+
+  async findAllPaginated(params: {
+    search?: string;
+    industry?: string;
+    page?: number;
+    limit?: number;
+    candidateId?: string;
+  }): Promise<{
+    items: CompanyProfileItem[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  }> {
+    const { search = '', industry = '', page = 1, limit = 10 } = params;
+
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeLimit = Math.max(1, Math.min(50, Number(limit) || 10));
+    const skip = (safePage - 1) * safeLimit;
+
+    const trimmedSearch = search.trim();
+    const trimmedIndustry = industry.trim();
+
+    const where = {
+      ...(trimmedIndustry ? { industry: { contains: trimmedIndustry } } : {}),
+      ...(trimmedSearch
+        ? {
+            OR: [
+              { companyName: { contains: trimmedSearch } },
+              { description: { contains: trimmedSearch } },
+              { location: { contains: trimmedSearch } },
+            ],
+          }
+        : {}),
+    };
+
+    const [records, total] = await Promise.all([
+      this.prisma.companyProfile.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+      }),
+      this.prisma.companyProfile.count({ where }),
+    ]);
+
+    const items = records.map((record) =>
+      CompanyProfileMapper.toDomain(record).toJSON()
+    );
+
+    const safeTotalPages = Math.ceil(total / safeLimit) || 1;
+
+    return {
+      items,
+      total,
+      page: safePage,
+      limit: safeLimit,
+      totalPages: safeTotalPages,
+    };
   }
 }

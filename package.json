@@ -6,7 +6,7 @@
   "scripts": {
     "dev:raw": "tsx watch src/server.ts",
     "dev": "infisical run --env=dev -- npx tsx watch src/server.ts",
-    "build": "prisma generate && tsc",
+    "build": "prisma generate && tsc && node scripts/fix-esm-imports.js",
     "postinstall": "prisma generate",
     "start": "node dist/server.js",
     "lint": "eslint .",

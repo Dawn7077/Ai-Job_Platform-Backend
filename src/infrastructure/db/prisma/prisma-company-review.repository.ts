@@ -70,4 +70,35 @@ export class PrismaCompanyReviewRepo
       },
     });
   }
+
+  async upsert(review: CompanyReview): Promise<CompanyReview> {
+    const raw = await this.prisma.companyReview.upsert({
+      where: {
+        company_candidate_review_unique: {
+          companyId: review.companyId,
+          candidateId: review.candidateId,
+        },
+      },
+      update: {
+        overallRating: review.overallRating,
+        interviewRating: review.interviewRating,
+        cultureRating: review.cultureRating,
+        communicationRating: review.communicationRating,
+        tags: review.tags,
+        reviewText: review.reviewText,
+      },
+      create: {
+        id: review.id,
+        companyId: review.companyId,
+        candidateId: review.candidateId,
+        overallRating: review.overallRating,
+        interviewRating: review.interviewRating,
+        cultureRating: review.cultureRating,
+        communicationRating: review.communicationRating,
+        tags: review.tags,
+        reviewText: review.reviewText,
+      },
+    });
+    return CompanyReviewMapper.toDomain(raw);
+  }
 }

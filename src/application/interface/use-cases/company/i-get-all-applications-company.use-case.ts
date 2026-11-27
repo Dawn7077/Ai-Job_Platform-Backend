@@ -1,8 +1,12 @@
-import { Application } from '../../../../domain/entities/application.entity';
-import { GetCompanyApplicationsRequestDTO } from '../../../dtos/company/applications.dto';
+import {
+  GetCompanyApplicationsRequestDTO,
+  PaginatedCompanyApplicationResult,
+} from '../../../dtos/company/applications.dto';
 
 //all application for company
 
 export interface IGetAllApplications_Company {
-  execute(dto: GetCompanyApplicationsRequestDTO): Promise<Application[]>;
+  execute(
+    dto: GetCompanyApplicationsRequestDTO
+  ): Promise<PaginatedCompanyApplicationResult>;
 }

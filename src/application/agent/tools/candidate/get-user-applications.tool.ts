@@ -1,7 +1,7 @@
 import { tool } from '@langchain/core/tools';
 import { z } from 'zod';
 import { RunnableConfig } from '@langchain/core/runnables';
-import { IGetCandidateALLAppications } from '../../interface/use-cases/candidate/i-get-candidate-all-applications.use-case';
+import { IGetCandidateALLAppications } from '../../../interface/use-cases/candidate/i-get-candidate-all-applications.use-case';
 
 export const createGetUserApplicationsTool = (
   getApplicationsUseCase: IGetCandidateALLAppications

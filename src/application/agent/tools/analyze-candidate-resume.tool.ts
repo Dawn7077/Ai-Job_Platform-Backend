@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { IAnalyzeCandidateResumeUseCase } from '../interfaces/i-analyze-candidate-resume.use-case';
 import { RunnableConfig } from '@langchain/core/runnables';
 
+//used by analyst agent for comparing a candidate to a job requirement
+
 export const createAnalyzeCandidateTool = (
   analyzeCandidateResumeUseCase: IAnalyzeCandidateResumeUseCase
 ) => {
@@ -24,6 +26,8 @@ export const createAnalyzeCandidateTool = (
           candidateId,
           jobId,
         });
+
+        console.log('analysisResult', analysisResult);
 
         return JSON.stringify({
           status: 'success',

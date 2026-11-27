@@ -1,5 +1,12 @@
-import { Interview } from '../../../../domain/entities/interview.entity';
-
+import { PaginatedCandidateInterviewResult } from '../../../../domain/repositories/i-interview.repository';
+export interface GetCandidateInterviewsInput {
+  candidateId: string;
+  page?: number;
+  limit?: number;
+  search?: string;
+}
 export interface IGetCandidateInterviewUC {
-  execute(candidateId: string): Promise<Interview[]>;
+  execute(
+    dto: GetCandidateInterviewsInput
+  ): Promise<PaginatedCandidateInterviewResult>;
 }

@@ -9,6 +9,10 @@ export const createGetProfileCandidateTool = (
   return tool(
     async (_, config: RunnableConfig) => {
       const candidateId = config.configurable?.candidateId;
+      console.log(
+        'DEBUG - LangGraph config candidateId received:',
+        candidateId
+      );
       if (!candidateId) {
         return JSON.stringify({
           status: 'error',

@@ -10,13 +10,14 @@ import {
 import { TYPES } from '../../../di/types';
 import { JobTypes } from '../../../domain/entities/job.entity';
 import { ErrorCode } from '../../../shared/constants/general-constants';
+import { GetCompanyJobsDTO } from '../../dtos/company/get-company-jobs.dto';
 
 @injectable()
 export class GetJobsUseCase implements IGetJOBCompany {
   constructor(@inject(TYPES.IJobRepo) private jobRepo: IJobRepository) {}
 
-  async execute(companyId: string) {
-    if (!companyId) {
+  async execute(dto: GetCompanyJobsDTO) {
+    if (!dto.companyId) {
       throw new AppError(
         CompanyMessages.MISSING_ID,
         StatusCode.NOT_FOUND,
@@ -24,11 +25,13 @@ export class GetJobsUseCase implements IGetJOBCompany {
       );
     }
 
-    const jobs = await this.jobRepo.findbyCompanyId(companyId);
-    const jobList = jobs.map((job) => job.toJSON());
-    return {
-      jobList,
-    };
+    // const jobs = await this.jobRepo.findbyCompanyId(companyId);
+    // const jobList = jobs.map((job) => job.toJSON());
+    // return {
+    //   jobList,
+    // };
+    const results = await this.jobRepo.findPaginatedByCompanyId(dto);
+    return results;
   }
 }
 @injectable()

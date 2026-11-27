@@ -35,12 +35,9 @@ export function CandidateRoute(
     }
   );
 
-  router.get(
-    '/chats/:userId',
-    (req: Request, res: Response, next: NextFunction) => {
-      candidateController.getChatSessions(req, res, next);
-    }
-  );
+  router.get('/chats', (req: Request, res: Response, next: NextFunction) => {
+    candidateController.getChatSessions(req, res, next);
+  });
 
   router.get('/jobs', (req: Request, res: Response, next: NextFunction) => {
     candidateController.getActiveJobs(req, res, next);
@@ -129,6 +126,20 @@ export function CandidateRoute(
     '/jobs/:jobId/ai-analysis',
     (req: Request, res: Response, next: NextFunction) => {
       candidateController.getJobAiAnalysis(req, res, next);
+    }
+  );
+
+  router.get(
+    '/companies',
+    (req: Request, res: Response, next: NextFunction) => {
+      candidateController.getAllCompanyList(req, res, next);
+    }
+  );
+
+  router.get(
+    '/companies/:companyId',
+    (req: Request, res: Response, next: NextFunction) => {
+      candidateController.getCompanyProfileDetails(req, res, next);
     }
   );
 

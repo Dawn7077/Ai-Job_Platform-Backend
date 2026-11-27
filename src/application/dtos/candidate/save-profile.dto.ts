@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+const optionalUrlSchema = z
+  .string()
+  .trim()
+  .transform((val) => (val === '' ? undefined : val))
+  .pipe(z.string().url('Invalid website URL').optional());
+
 export const ExperienceItemSchema = z.object({
   title: z.string().min(1, 'Job title is required'),
   company: z.string().min(1, 'Company name is required'),
@@ -24,9 +30,9 @@ export const SaveCandidateProfileSchema = z.object({
     headline: z.string().optional(),
     bio: z.string().optional(),
     location: z.string().optional(),
-    websiteUrl: z.string().url('Invalid website URL').optional(),
-    githubUrl: z.string().url('Invalid website URL').optional(),
-    linkedinUrl: z.string().url('Invalid website URL').optional(),
+    websiteUrl: optionalUrlSchema,
+    githubUrl: optionalUrlSchema,
+    linkedinUrl: optionalUrlSchema,
     skills: z.array(z.string()).optional(),
     resumeKey: z.string().optional(),
     experience: z.array(ExperienceItemSchema).optional(),

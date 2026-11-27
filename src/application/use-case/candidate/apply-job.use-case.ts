@@ -77,7 +77,8 @@ export class ApplyJobUseCase implements IApplyJobUseCase {
     const newApplication = await this.applicationRepo.create({
       jobId: jobId,
       candidateId: candidateId,
-      ...(resumeUrl && { resumeUrl }),
+      ...(resumeUrl && { resumeKey: resumeUrl }),
+      ...(candidateProfile.resumeKey && { resumeKey: resumeUrl }),
     });
 
     return newApplication;

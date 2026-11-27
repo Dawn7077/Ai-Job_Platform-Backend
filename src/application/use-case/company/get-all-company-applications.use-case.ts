@@ -13,9 +13,9 @@ export class GetAllCompanyApplicationsUseCase implements IGetAllApplications_Com
     private applicationRepo: IApplicationRepository
   ) {}
 
-  async execute(dto: GetCompanyApplicationsRequestDTO): Promise<Application[]> {
+  async execute(dto: GetCompanyApplicationsRequestDTO) {
     const { companyId } = dto;
     console.log('get all applications => ', companyId);
-    return this.applicationRepo.findByCompanyId(companyId);
+    return this.applicationRepo.findPaginatedByCompanyId(dto);
   }
 }

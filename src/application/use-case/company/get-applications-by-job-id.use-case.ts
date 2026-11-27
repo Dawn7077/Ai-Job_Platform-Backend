@@ -1,5 +1,4 @@
 import { inject, injectable } from 'inversify';
-import { ApplicationStage } from '../../../domain/entities/application.entity';
 import { IApplicationRepository } from '../../../domain/repositories/i-application.repository';
 import { IJobRepository } from '../../../domain/repositories/i-job.repository';
 import { IUserRepository } from '../../../domain/repositories/i-user.repository';
@@ -9,6 +8,7 @@ import { IGetApplicationByJobIdUC } from '../../interface/use-cases/company/i-ge
 import { TYPES } from '../../../di/types';
 import { CompanyMessages } from '../../../shared/constants/company-messages.constant';
 import { ErrorCode } from '../../../shared/constants/general-constants';
+import { GetCompanyApplicationsByJobIdDTO } from '../../dtos/company/get-applications-by-job-id.dto';
 
 // get all applications per jobs for a company
 @injectable()
@@ -20,8 +20,8 @@ export class GetApplicationByJobIdUseCase implements IGetApplicationByJobIdUC {
     @inject(TYPES.IJobRepo) private jobRepo: IJobRepository
   ) {}
 
-  async execute(companyId: string, jobId: string, status?: ApplicationStage) {
-    const company = await this.userRepo.findById(companyId);
+  async execute(dto: GetCompanyApplicationsByJobIdDTO) {
+    const company = await this.userRepo.findById(dto.companyId);
     if (!company) {
       throw new AppError(
         CompanyMessages.UNAUTHORIZED,
@@ -29,7 +29,7 @@ export class GetApplicationByJobIdUseCase implements IGetApplicationByJobIdUC {
         ErrorCode.FORBIDDEN
       );
     }
-    const job = await this.jobRepo.findById(jobId);
+    const job = await this.jobRepo.findById(dto.jobId);
     if (!job) {
       throw new AppError(
         CompanyMessages.JOB_NOT_FOUND,
@@ -38,6 +38,7 @@ export class GetApplicationByJobIdUseCase implements IGetApplicationByJobIdUC {
       );
     }
 
-    return await this.applicationRepo.findByJobId(jobId, status);
+    const res = await this.applicationRepo.findByJobIdPaginated(dto);
+    return res;
   }
 }
