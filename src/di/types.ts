@@ -21,6 +21,7 @@ export const TYPES = {
   IChatSessionRepository: Symbol.for('IChatSessionRepository'),
   ICompanyReviewRepository: Symbol.for('ICompanyReviewRepository'),
   ICandidateReviewRepository: Symbol.for('ICandidateReviewRepository'),
+  ISubscriptionRepository: Symbol.for('ISubscriptionRepository'),
 
   // Services & Tools
   IHashService: Symbol.for('IHashService'),
@@ -29,6 +30,7 @@ export const TYPES = {
   IRedisService: Symbol.for('IRedisService'),
   IEmailService: Symbol.for('IEmailService'),
   IGoogleAuthService: Symbol.for('IGoogleAuthService'),
+  IPaymentGatewayService: Symbol.for('IPaymentGatewayService'),
 
   // AI & Storage services
   GatewayModel: Symbol.for('GatewayModel'),
@@ -50,6 +52,10 @@ export const TYPES = {
   IResetPasswordUseCase: Symbol.for('IResetPasswordUseCase'),
   IReapplyVerificationUseCase: Symbol.for('IReapplyVerificationUseCase'),
   IGetMeUseCase: Symbol.for('IGetMeUseCase'),
+
+  //Subscription UseCases
+  IHandleStripeWebhookUseCase: Symbol.for('IHandleStripeWebhookUseCase'),
+  ICreateCheckoutSessionUseCase: Symbol.for('ICreateCheckoutSessionUseCase'),
 
   //Candidate Use Cases
   IGetActiveJobsUseCase: Symbol.for('IGetActiveJobsUseCase'),
@@ -137,6 +143,7 @@ export const TYPES = {
   CompanyController: Symbol.for('CompanyController'),
   AdminController: Symbol.for('AdminController'),
   ApplicationController: Symbol.for('ApplicationController'),
+  SubscriptionController: Symbol.for('SubscriptionController'),
 
   //ai tools
   BatchScreenWorkFlowTool: Symbol.for('BatchScreenWorkFlowTool'),

@@ -9,7 +9,6 @@ export interface ICacheService {
 }
 
 const redisUrl = process.env.REDIS_URL || process.env.REDISURL;
-
 const redisClient = redisUrl
   ? new Redis(redisUrl, { maxRetriesPerRequest: null })
   : new Redis({

@@ -10,7 +10,8 @@ import { DeleteInterviewDTO } from '../../dtos/company/delete-interview.dto';
 @injectable()
 export class DeleteCompanyInterviewUC implements IDeleteCompanyInterviewUC {
   constructor(
-    @inject(TYPES.IInterviewRepo) private interviewRepo: IInterviewRepository
+    @inject(TYPES.IInterviewRepo)
+    private interviewRepo: IInterviewRepository
   ) {}
   async execute(dto: DeleteInterviewDTO) {
     const interview = await this.interviewRepo.findById(dto.id);

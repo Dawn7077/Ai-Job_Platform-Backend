@@ -46,8 +46,8 @@ export function AuthRoutes(
   router.post('/company/reapply-verification', (req, res, next) => {
     authController.reapplyVerification(req, res, next);
   });
-  router.post('/run-code', (req, res, next) => {
-    authController.runCode(req, res, next);
+  router.post('/test_webhook', (req, res, next) => {
+    authController.reapplyVerification(req, res, next);
   });
 
   return router;

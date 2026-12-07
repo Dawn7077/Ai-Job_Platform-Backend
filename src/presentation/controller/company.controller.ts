@@ -483,7 +483,10 @@ export class CompanyController {
       const dto = ScheduleInterviewSchema.parse(req.body);
       // const {applicationId,candidateId,scheduledAt} = dto
 
-      const result = await this.scheduleUseCase.execute({ ...dto, companyId });
+      const result = await this.scheduleUseCase.execute({
+        ...dto,
+        companyId,
+      });
       const data = {
         interview: result.interview.toJSON(),
         application: result.application.toJSON(),

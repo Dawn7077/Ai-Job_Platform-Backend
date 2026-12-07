@@ -10,7 +10,8 @@ import { ErrorCode } from '../../../shared/constants/general-constants';
 @injectable()
 export class GetCompanyProfileUseCase implements IGetProfileCompanyUC {
   constructor(
-    @inject(TYPES.ICompanyProfileRepo) private profileRepo: ICompanyProfileRepo
+    @inject(TYPES.ICompanyProfileRepo)
+    private profileRepo: ICompanyProfileRepo
   ) {}
   async execute(userId: string) {
     const profile = await this.profileRepo.findbyUserId(userId);

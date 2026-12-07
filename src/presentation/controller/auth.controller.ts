@@ -59,7 +59,8 @@ export class AuthController {
     private forgotPasswordTool: IForgotPasswordUseCase,
     @inject(TYPES.IResetPasswordUseCase)
     private resetPasswordTool: IResetPasswordUseCase,
-    @inject(TYPES.IGoogleAuthService) private googleServiceTool: IGoogleService,
+    @inject(TYPES.IGoogleAuthService)
+    private googleServiceTool: IGoogleService,
     @inject(TYPES.IReapplyVerificationUseCase)
     private reapplyVerificationUC: IReapplyVerificationUseCase
   ) {}
@@ -308,7 +309,10 @@ export class AuthController {
         );
       }
 
-      const result = await this.googleServiceTool.execute({ token, role });
+      const result = await this.googleServiceTool.execute({
+        token,
+        role,
+      });
 
       if ('requiresApproval' in result && result.requiresApproval) {
         return ResponseHelper.success(
@@ -370,53 +374,20 @@ export class AuthController {
     }
   }
 
-  async runCode(req: Request, res: Response, next: NextFunction) {
-    try {
-      const { language, sourceCode } = req.body;
+  // async handleStripeWebhook(req: Request, res: Response, next: NextFunction) {
+  //   try {
+  //     const sig = req.headers['stripe-signature'];
+  //     const endPointSecret = process.env.STRIPE_SECRET_KEY;
+  //     let event;
+  //     try {
+  //       event  = stripe
+  //       switch()
 
-      // Map languages to Piston's expected format and versions
-      const languageMap: Record<string, { language: string; version: string }> =
-        {
-          javascript: { language: 'javascript', version: '18.15.0' },
-          python: { language: 'python', version: '3.10.0' },
-          java: { language: 'java', version: '15.0.2' },
-          cpp: { language: 'cpp', version: '10.2.0' },
-        };
+  //     } catch {}
 
-      const langConfig = languageMap[language] || languageMap['javascript'];
-      if (!langConfig) {
-        return ResponseHelper.error(
-          res,
-          StatusCode.BAD_REQUEST,
-          AuthMessages.MISSING_EMAIL_VERIFICATION
-        );
-      }
-
-      // Send request to your local Piston Docker container using native fetch
-      const pistonResponse = await fetch(
-        'http://localhost:2000/api/v2/execute',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            language: langConfig.language,
-            version: langConfig.version,
-            files: [{ content: sourceCode }],
-          }),
-        }
-      );
-
-      const data = await pistonResponse.json();
-
-      if (!pistonResponse.ok) {
-        return res.status(pistonResponse.status).json(data);
-      }
-
-      return res.json(data);
-    } catch (error) {
-      next(error);
-    }
-  }
+  //     return ResponseHelper.success(res, StatusCode.OK);
+  //   } catch (error) {
+  //     next(error);
+  //   }
+  // }
 }

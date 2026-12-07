@@ -36,7 +36,9 @@ export class R2StorageService {
       ContentType: mimeType,
     });
     // Signed URL(mockUrl for public usage) that expires in 10 minutes
-    const uploadUrl = await getSignedUrl(s3Client, command, { expiresIn: 600 });
+    const uploadUrl = await getSignedUrl(s3Client, command, {
+      expiresIn: 600,
+    });
 
     return { uploadUrl, fileKey };
   }

@@ -43,7 +43,9 @@ export class TokenService implements ITokenService {
         status: decoded.status,
       };
     } catch (error) {
-      throw new Error('Invalid or expired access token', { cause: error });
+      throw new Error('Invalid or expired access token', {
+        cause: error,
+      });
     }
   }
 
@@ -60,7 +62,9 @@ export class TokenService implements ITokenService {
         status: decoded.status,
       };
     } catch (error) {
-      throw new Error('Invalid or expired refresh token', { cause: error });
+      throw new Error('Invalid or expired refresh token', {
+        cause: error,
+      });
     }
   }
 

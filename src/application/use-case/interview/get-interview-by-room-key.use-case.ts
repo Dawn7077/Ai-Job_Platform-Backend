@@ -11,7 +11,8 @@ import { ErrorCode } from '../../../shared/constants/general-constants';
 @injectable()
 export class GetInterviewByRoomKeyUC implements IGetInterviewByRoomKeyUC {
   constructor(
-    @inject(TYPES.IInterviewRepo) private interviewRepo: IInterviewRepository
+    @inject(TYPES.IInterviewRepo)
+    private interviewRepo: IInterviewRepository
   ) {}
 
   async execute(dto: GetInterviewByRoomKeyParamDTO) {

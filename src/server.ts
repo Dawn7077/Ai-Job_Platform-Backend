@@ -38,6 +38,8 @@ import { TYPES } from './di/types';
 import { MockInterviewSocketGateway } from './infrastructure/websocket/mock-interview-socket-gateway';
 import { ITokenService } from './application/interface/services/i-token.service';
 import { RateLimiterMiddleware } from './presentation/middleware/rate-limiter.middleware';
+import { SubscriptionController } from './presentation/controller/subscription.controller';
+import { SubscriptionRoutes } from './presentation/routes/subscription.routes';
 
 const PORT = process.env.PORT || 3000;
 
@@ -71,6 +73,10 @@ async function startApp() {
   const applicationController = await container.getAsync<ApplicationController>(
     TYPES.ApplicationController
   );
+  const subscriptionController =
+    await container.getAsync<SubscriptionController>(
+      TYPES.SubscriptionController
+    );
 
   app.get('/metrics', async (_req, res) => {
     res.set('Content-Type', promClient.register.contentType);
@@ -86,6 +92,10 @@ async function startApp() {
   );
   const companyRoutes = CompanyRouter(companyControllerTool, tokenTool);
   const applicationRoutes = ApplicationRouter(applicationController, tokenTool);
+  const subscriptionRoutes = SubscriptionRoutes(
+    subscriptionController,
+    authMiddleware
+  );
 
   app.use('/user', userRoutes); // for public auth routes
 
@@ -93,6 +103,7 @@ async function startApp() {
   app.use('/candidate', candidateRoutes);
   app.use('/company', companyRoutes);
   app.use('/application', applicationRoutes);
+  app.use('/subscription', subscriptionRoutes);
 
   app.use(errorHandler);
   const listenPort = Number(PORT) || 3000;

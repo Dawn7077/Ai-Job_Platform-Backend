@@ -92,8 +92,16 @@ export class PrismaApplicationRepo
                   candidateProfile: {
                     is: {
                       OR: [
-                        { firstName: { contains: trimmedSearch } },
-                        { lastName: { contains: trimmedSearch } },
+                        {
+                          firstName: {
+                            contains: trimmedSearch,
+                          },
+                        },
+                        {
+                          lastName: {
+                            contains: trimmedSearch,
+                          },
+                        },
                       ],
                     },
                   },
@@ -209,8 +217,16 @@ export class PrismaApplicationRepo
                   candidateProfile: {
                     is: {
                       OR: [
-                        { firstName: { contains: trimmedSearch } },
-                        { lastName: { contains: trimmedSearch } },
+                        {
+                          firstName: {
+                            contains: trimmedSearch,
+                          },
+                        },
+                        {
+                          lastName: {
+                            contains: trimmedSearch,
+                          },
+                        },
                       ],
                     },
                   },
@@ -327,6 +343,20 @@ export class PrismaApplicationRepo
     });
 
     if (!raw) return null;
-    return raw;
+
+    return {
+      ...raw,
+      candidate: {
+        ...raw.candidate,
+        candidateProfile: raw.candidate.candidateProfile
+          ? {
+              ...raw.candidate.candidateProfile,
+              skills: Array.isArray(raw.candidate.candidateProfile.skills)
+                ? (raw.candidate.candidateProfile.skills as string[])
+                : null,
+            }
+          : null,
+      },
+    };
   }
 }

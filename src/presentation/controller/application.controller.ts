@@ -12,7 +12,8 @@ import { ResponseHelper } from '../../shared/models/response.model';
 @injectable()
 export class ApplicationController {
   constructor(
-    @inject(TYPES.IApplyJobUseCase) private applyJobUseCase: IApplyJobUseCase,
+    @inject(TYPES.IApplyJobUseCase)
+    private applyJobUseCase: IApplyJobUseCase,
     @inject(TYPES.IGetAllApplicationsUseCase)
     private getAllApplicationsUseCase: IGetCandidateALLAppications,
     @inject(TYPES.IGetCandidateApplicationUC)

@@ -57,7 +57,13 @@ export class SendSignUpOTPUseCase implements ISignUpOTP {
     const passwordHash = await this.HashService.hash(password);
     const otp = generateOtp();
     console.log('otp', otp);
-    const SignUpData = JSON.stringify({ name, email, passwordHash, role, otp });
+    const SignUpData = JSON.stringify({
+      name,
+      email,
+      passwordHash,
+      role,
+      otp,
+    });
 
     // await redisClient.set(`signup_otp:${email}`,SignUpData,'EX',600)
     // await redisClient.set(cooldownKey,'true','EX',60)

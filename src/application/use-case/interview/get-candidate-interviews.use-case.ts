@@ -12,7 +12,8 @@ import { TYPES } from '../../../di/types';
 @injectable()
 export class GetCandidateInterviewUC implements IGetCandidateInterviewUC {
   constructor(
-    @inject(TYPES.IInterviewRepo) private interviewRepo: IInterviewRepository
+    @inject(TYPES.IInterviewRepo)
+    private interviewRepo: IInterviewRepository
   ) {}
   async execute(
     input: GetCandidateInterviewsInput

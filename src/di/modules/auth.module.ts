@@ -21,12 +21,20 @@ import { GetMeUseCase } from '../../application/use-case/auth/get-me.use-case';
 import { ReapplyVerificationUseCase } from '../../application/use-case/company/reapply-verification.use-case';
 
 import { AuthController } from '../../presentation/controller/auth.controller';
+import { PrismaSubscriptionRepo } from '../../infrastructure/db/prisma/prisma-subscription.repository';
+import { StripePaymentService } from '../../infrastructure/payment/stripe-payment.service';
+import { HandleStripeWebhookUseCase } from '../../application/use-case/subscription/handle-stripe-webhook.use-case';
+import { CreateCheckoutSessionUseCase } from '../../application/use-case/subscription/create-checkout-session.use-case';
+import { SubscriptionController } from '../../presentation/controller/subscription.controller';
 
 export const authModule = new ContainerModule(({ bind }) => {
   // repositories
   bind(TYPES.IUserRepository).to(PrismaTool).inSingletonScope();
   bind(TYPES.ICandidateProfileRepo)
     .to(PrismaCandidateProfileRepo)
+    .inSingletonScope();
+  bind(TYPES.ISubscriptionRepository)
+    .to(PrismaSubscriptionRepo)
     .inSingletonScope();
 
   // services
@@ -41,6 +49,9 @@ export const authModule = new ContainerModule(({ bind }) => {
   bind(TYPES.IRedisService).to(RedisService).inSingletonScope();
   bind(TYPES.IEmailService).to(EmailService).inSingletonScope();
   bind(TYPES.IGoogleAuthService).to(Google_Service).inSingletonScope();
+  bind(TYPES.IPaymentGatewayService)
+    .to(StripePaymentService)
+    .inSingletonScope();
 
   // use cases
   bind(TYPES.IRegisterUseCase).to(Register);
@@ -51,7 +62,10 @@ export const authModule = new ContainerModule(({ bind }) => {
   bind(TYPES.IResetPasswordUseCase).to(ResetPassswordUseCase);
   bind(TYPES.IGoogleLoginUseCase).to(GoogleLoginUseCase);
   bind(TYPES.IReapplyVerificationUseCase).to(ReapplyVerificationUseCase);
+  bind(TYPES.IHandleStripeWebhookUseCase).to(HandleStripeWebhookUseCase);
+  bind(TYPES.ICreateCheckoutSessionUseCase).to(CreateCheckoutSessionUseCase);
 
   // controllers
   bind(TYPES.AuthController).to(AuthController);
+  bind(TYPES.SubscriptionController).to(SubscriptionController);
 });

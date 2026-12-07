@@ -5,12 +5,12 @@ WORKDIR /app
 RUN apk add --no-cache openssl
 
 COPY package*.json ./
-COPY prisma ./prisma/
 RUN npm ci
+COPY prisma ./prisma/
 
 COPY . .
 
-RUN npm run build
+RUN npx prisma generate && npm run build
 RUN npm prune --production
 
 FROM node:20-alpine AS runner

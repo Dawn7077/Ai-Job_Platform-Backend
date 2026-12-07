@@ -90,7 +90,10 @@ export class BatchScreenWorkFlowTool {
           return {
             currentIndex: idx + 1,
             analysisResults: [
-              { candidateId, error: 'Analysis error for this candidate' },
+              {
+                candidateId,
+                error: 'Analysis error for this candidate',
+              },
             ],
             statusMessage: `Error analyzing candidate ${idx + 1}`,
           };

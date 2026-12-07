@@ -126,8 +126,16 @@ export class PrismaInterviewRepo
                   candidateProfile: {
                     is: {
                       OR: [
-                        { firstName: { contains: trimmedSearch } },
-                        { lastName: { contains: trimmedSearch } },
+                        {
+                          firstName: {
+                            contains: trimmedSearch,
+                          },
+                        },
+                        {
+                          lastName: {
+                            contains: trimmedSearch,
+                          },
+                        },
                       ],
                     },
                   },
@@ -229,7 +237,9 @@ export class PrismaInterviewRepo
                 company: {
                   companyProfile: {
                     is: {
-                      companyName: { contains: trimmedSearch },
+                      companyName: {
+                        contains: trimmedSearch,
+                      },
                     },
                   },
                 },

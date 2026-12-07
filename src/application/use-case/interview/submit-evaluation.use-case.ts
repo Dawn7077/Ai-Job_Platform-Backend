@@ -21,7 +21,8 @@ import { ErrorCode } from '../../../shared/constants/general-constants';
 @injectable()
 export class SubmitInterviewEvaluationUC implements ISubmitInterviewEvaluationUC {
   constructor(
-    @inject(TYPES.IInterviewRepo) private interviewRepo: IInterviewRepository
+    @inject(TYPES.IInterviewRepo)
+    private interviewRepo: IInterviewRepository
   ) {}
 
   async execute(payload: SubmitEvaluationPayloadDTO) {

@@ -29,7 +29,7 @@ export const errorHandler = (
   }
 
   console.log(err.message);
-  console.error('Unhandled_Error', err);
+  console.error('Unhandled_Error', err, err.stack, err.cause);
   return res.status(StatusCode.INTERNAL_SERVER_ERROR).json({
     success: false,
     errorCode: 'INTERNAL_SERVER_ERROR',

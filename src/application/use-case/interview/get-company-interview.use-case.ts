@@ -6,7 +6,8 @@ import { GetCompanyInterviewDTO } from '../../dtos/company/get-all-company-inter
 @injectable()
 export class GetCompanyInterviewUC implements IGetCompanyInterviewUC {
   constructor(
-    @inject(TYPES.IInterviewRepo) private interviewRepo: IInterviewRepository
+    @inject(TYPES.IInterviewRepo)
+    private interviewRepo: IInterviewRepository
   ) {}
   async execute(dto: GetCompanyInterviewDTO) {
     return await this.interviewRepo.findScheduledDetailsByCompanyId(dto);

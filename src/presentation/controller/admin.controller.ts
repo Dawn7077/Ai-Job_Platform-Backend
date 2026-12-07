@@ -33,7 +33,8 @@ export class AdminController {
     private updateUserStatusUseCase: IUpdateUserStatusUC,
     @inject(TYPES.IUpdateUserRoleUC)
     private updateUserRoleUseCase: IUpdateUserRoleUC,
-    @inject(TYPES.IGetUsersUseCase) private getUsersUseCase: IGetUsersUseCase,
+    @inject(TYPES.IGetUsersUseCase)
+    private getUsersUseCase: IGetUsersUseCase,
     @inject(TYPES.IDeleteUserUseCase)
     private deleteUserUseCase: IDeleteUserUseCase
   ) {}

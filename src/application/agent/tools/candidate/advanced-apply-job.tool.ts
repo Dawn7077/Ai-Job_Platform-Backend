@@ -25,7 +25,8 @@ const ApplyWorkflowState = Annotation.Root({
 export class ApplyWorkFlowBuilder {
   private checkpointer: MongoDBSaver;
   constructor(
-    @inject(TYPES.IApplyJobUseCase) private applyJobUseCase: IApplyJobUseCase,
+    @inject(TYPES.IApplyJobUseCase)
+    private applyJobUseCase: IApplyJobUseCase,
     @inject(TYPES.IApplicationRepo)
     private applicationRepo: IApplicationRepository,
     @inject(TYPES.ICandidateProfileRepo)

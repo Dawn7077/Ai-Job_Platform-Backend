@@ -253,7 +253,9 @@ export class CandidateController {
 
   async getProfile(req: Request, res: Response, next: NextFunction) {
     try {
-      const dto = GetProfileCandidateSchema.parse({ userId: req.user?.userId });
+      const dto = GetProfileCandidateSchema.parse({
+        userId: req.user?.userId,
+      });
       const { userId } = dto;
 
       if (!userId) {
@@ -473,35 +475,44 @@ export class CandidateController {
       const { language, sourceCode } = req.body;
 
       // Map languages to Piston's expected format and versions
-      const defaultLangConfig = { language: 'javascript', version: '18.15.0' };
+      const defaultLangConfig = { language: 'javascript', version: '*' };
       const languageMap: Record<string, { language: string; version: string }> =
         {
           javascript: defaultLangConfig,
-          python: { language: 'python', version: '3.10.0' },
-          java: { language: 'java', version: '15.0.2' },
-          cpp: { language: 'cpp', version: '10.2.0' },
+          python: { language: 'python', version: '*' },
+          java: { language: 'java', version: '*' },
+          cpp: { language: 'cpp', version: '*' },
         };
 
       const langConfig = languageMap[language] ?? defaultLangConfig;
 
-      // Send request to your local Piston Docker container using native fetch
-      const pistonResponse = await fetch(
-        'http://localhost:2000/api/v2/execute',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            language: langConfig.language,
-            version: langConfig.version,
-            files: [{ content: sourceCode }],
-          }),
-        }
-      );
+      const apiKey = process.env.ONLINECOMPILER_API_KEY;
+      if (!apiKey) {
+        return res.status(StatusCode.INTERNAL_SERVER_ERROR).json({
+          message:
+            'Missing API key for onlinecompiler.io. Please set the ONLINECOMPILER_API_KEY environment variable.',
+        });
+      }
+      const host = 'api.onlinecompiler.io';
+      const path = '/api/v2/piston/execute';
+      const url = `https://${host}${path}`;
+      console.log('Calling compiler URL:', langConfig, url);
+
+      const pistonResponse = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: apiKey,
+        },
+        body: JSON.stringify({
+          language: langConfig.language,
+          version: langConfig.version,
+          files: [{ content: sourceCode }],
+        }),
+      });
 
       const data = await pistonResponse.json();
-      console.log(`runCode result => ${data}`);
+      console.log('runCode result ✅', langConfig);
 
       if (!pistonResponse.ok) {
         return res.status(pistonResponse.status).json(data);
@@ -516,7 +527,10 @@ export class CandidateController {
   async submitCompanyReview(req: Request, res: Response, next: NextFunction) {
     try {
       const candidateId = req.user?.userId;
-      const dto = SubmitCompanyReviewSchema.parse({ ...req.body, candidateId });
+      const dto = SubmitCompanyReviewSchema.parse({
+        ...req.body,
+        candidateId,
+      });
       const result = await this.submitCompanyReviewUsecase.execute(dto);
 
       return ResponseHelper.success(

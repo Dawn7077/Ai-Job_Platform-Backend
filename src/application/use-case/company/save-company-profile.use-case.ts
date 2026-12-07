@@ -11,7 +11,8 @@ import { ErrorCode } from '../../../shared/constants/general-constants';
 @injectable()
 export class SaveCompanyProfileUseCase implements ISaveProfileCompanyUC {
   constructor(
-    @inject(TYPES.ICompanyProfileRepo) private profileRepo: ICompanyProfileRepo
+    @inject(TYPES.ICompanyProfileRepo)
+    private profileRepo: ICompanyProfileRepo
   ) {}
 
   async execute(userId: string, profileData: Partial<CompanyProfileProps>) {

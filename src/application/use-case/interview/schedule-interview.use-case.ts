@@ -12,7 +12,8 @@ import { StatusCode } from '../../../shared/constants/status-code.constant';
 @injectable()
 export class ScheduleInterviewUC implements IScheduleInterviewUC {
   constructor(
-    @inject(TYPES.IInterviewRepo) private interviewRepo: IInterviewRepository,
+    @inject(TYPES.IInterviewRepo)
+    private interviewRepo: IInterviewRepository,
     @inject(TYPES.IApplicationRepo)
     private applicationRepo: IApplicationRepository
   ) {}
