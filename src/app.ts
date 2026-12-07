@@ -20,7 +20,7 @@ app.use(
       ) {
         return callback(null, true);
       }
-      return callback(null, origin);
+      return callback(null, false);
     },
     credentials: true,
   })
