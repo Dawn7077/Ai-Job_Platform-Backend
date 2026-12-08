@@ -26,6 +26,10 @@ import { StripePaymentService } from '../../infrastructure/payment/stripe-paymen
 import { HandleStripeWebhookUseCase } from '../../application/use-case/subscription/handle-stripe-webhook.use-case';
 import { CreateCheckoutSessionUseCase } from '../../application/use-case/subscription/create-checkout-session.use-case';
 import { SubscriptionController } from '../../presentation/controller/subscription.controller';
+import { CreateSubscriptionPlanUseCase } from '../../application/use-case/subscription/create-subscription-plan.use-case';
+import { CancelSubscriptionUseCase } from '../../application/use-case/subscription/cancel-subscription.use-case';
+import { ListSubscriptionPlansUseCase } from '../../application/use-case/subscription/list-subscription-plans.use-case';
+import { GetCurrentSubscriptionUseCase } from '../../application/use-case/subscription/get-current-subscription.use-case';
 
 export const authModule = new ContainerModule(({ bind }) => {
   // repositories
@@ -62,8 +66,14 @@ export const authModule = new ContainerModule(({ bind }) => {
   bind(TYPES.IResetPasswordUseCase).to(ResetPassswordUseCase);
   bind(TYPES.IGoogleLoginUseCase).to(GoogleLoginUseCase);
   bind(TYPES.IReapplyVerificationUseCase).to(ReapplyVerificationUseCase);
+
+  //  subscriptionUC
   bind(TYPES.IHandleStripeWebhookUseCase).to(HandleStripeWebhookUseCase);
   bind(TYPES.ICreateCheckoutSessionUseCase).to(CreateCheckoutSessionUseCase);
+  bind(TYPES.ICreateSubscriptionPlanUseCase).to(CreateSubscriptionPlanUseCase);
+  bind(TYPES.ICancelSubscriptionUseCase).to(CancelSubscriptionUseCase);
+  bind(TYPES.IListSubscriptionPlansUseCase).to(ListSubscriptionPlansUseCase);
+  bind(TYPES.IGetCurrentSubscriptionUseCase).to(GetCurrentSubscriptionUseCase);
 
   // controllers
   bind(TYPES.AuthController).to(AuthController);

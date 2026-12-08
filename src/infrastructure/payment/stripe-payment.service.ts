@@ -1,14 +1,15 @@
 import { injectable } from 'inversify';
 import Stripe from 'stripe';
 import {
+  CancelSubscriptionInput,
   CheckoutSessionOutput,
   CreateCheckOutSessionInput,
+  CreateRecurringPriceInput,
   IPaymentGatewayService,
   VerifiedWebhookEvent,
 } from '../../application/interface/services/i-payment-gateway.service';
 import { AppError } from '../../shared/utils/app-errors.util';
 import { StatusCode } from '../../shared/constants/status-code.constant';
-
 @injectable()
 export class StripePaymentService implements IPaymentGatewayService {
   private stripe: Stripe;
@@ -126,6 +127,37 @@ export class StripePaymentService implements IPaymentGatewayService {
         StatusCode.BAD_REQUEST,
         'INVALID_WEBHOOK_SIGNATURE'
       );
+    }
+  }
+
+  async createRecurringPrice(
+    input: CreateRecurringPriceInput
+  ): Promise<string> {
+    const product = await this.stripe.products.create({
+      name: input.planName,
+      description: input.description ?? undefined,
+      metadata: { planCode: input.planCode },
+    });
+
+    const price = await this.stripe.prices.create({
+      product: product.id,
+      unit_amount: input.amount,
+      currency: input.currency.toLowerCase(),
+      recurring: {
+        interval: input.interval === 'YEARLY' ? 'year' : 'month',
+      },
+      lookup_key: input.planCode,
+    });
+    return price.id;
+  }
+
+  async cancelSubscription(input: CancelSubscriptionInput): Promise<void> {
+    if (input.cancelAtPeriodEnd !== false) {
+      await this.stripe.subscriptions.update(input.providerSubscriptionId, {
+        cancel_at_period_end: true,
+      });
+    } else {
+      await this.stripe.subscriptions.cancel(input.providerSubscriptionId);
     }
   }
 }

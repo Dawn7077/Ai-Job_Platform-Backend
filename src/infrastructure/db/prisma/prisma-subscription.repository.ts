@@ -1,7 +1,9 @@
 import { inject, injectable } from 'inversify';
 import {
+  CreatePlanRepoInput,
   ISubscriptionRepository,
   SubscriptionPlanRecord,
+  UpdateSubscriptionData,
 } from '../../../domain/repositories/i-subscription.repository';
 import { TYPES } from '../../../di/types';
 import {
@@ -15,6 +17,7 @@ import {
   SubscriptionStatus,
 } from '../../../domain/entities/subscription.entity';
 import { PaymentTransaction } from '../../../domain/entities/payment-transaction.entity';
+import { SubscriptionPlanInterval } from '../../../domain/entities/subscription-plan.entity';
 
 @injectable()
 export class PrismaSubscriptionRepo implements ISubscriptionRepository {
@@ -165,7 +168,7 @@ export class PrismaSubscriptionRepo implements ISubscriptionRepository {
       });
       if (existingEvent) return { alreadyProcessed: true };
 
-      await tx.processedWebhookEvent.create({
+      const res = await tx.processedWebhookEvent.create({
         data: {
           eventId: params.eventId,
           eventType: params.eventType,
@@ -222,7 +225,108 @@ export class PrismaSubscriptionRepo implements ISubscriptionRepository {
         }
       }
 
+      console.log('processWebhookEventAtomic update done...', res);
+
       return { alreadyProcessed: false };
     });
+  }
+
+  async createSubsPlan(
+    input: CreatePlanRepoInput
+  ): Promise<SubscriptionPlanRecord> {
+    const created = await this.prisma.subscriptionPlan.create({
+      data: {
+        code: input.code,
+        name: input.name,
+        description: input.description ?? null,
+        amount: input.amount,
+        currency: input.currency.toUpperCase(),
+        interval: input.interval as SubscriptionPlanInterval,
+        providerPlanId: input.providerPlanId ?? null,
+        aiFeaturesJson: input.aiFeatureJson ?? {},
+        isActive: input.isActive ?? true,
+      },
+    });
+
+    return {
+      id: created.id,
+      code: created.code,
+      name: created.name,
+      description: created.description ?? undefined,
+      amount: created.amount,
+      currency: created.currency,
+      interval: created.interval,
+      providerPlanId: created.providerPlanId,
+      aiFeaturesJson: created.aiFeaturesJson,
+      isActive: created.isActive,
+    };
+  }
+
+  async findPlanByCode(code: string): Promise<SubscriptionPlanRecord | null> {
+    const plan = await this.prisma.subscriptionPlan.findUnique({
+      where: { code },
+    });
+    if (!plan) return null;
+
+    return {
+      id: plan.id,
+      code: plan.code,
+      name: plan.name,
+      description: plan.description ?? undefined,
+      amount: plan.amount,
+      currency: plan.currency,
+      interval: plan.interval,
+      providerPlanId: plan.providerPlanId,
+      aiFeaturesJson: plan.aiFeaturesJson,
+      isActive: plan.isActive,
+    };
+  }
+
+  async updateSubscriptionById(
+    id: string,
+    data: UpdateSubscriptionData
+  ): Promise<Subscription> {
+    const updatedSub = await this.prisma.subscription.update({
+      where: { id },
+      data: {
+        ...(data.providerSubscriptionId !== undefined && {
+          providerSubscriptionId: data.providerSubscriptionId,
+        }),
+        ...(data.status !== undefined && {
+          status: data.status as PrismaSubStatus,
+        }),
+        ...(data.currentPeriodStart !== undefined && {
+          currentPeriodStart: data.currentPeriodStart,
+        }),
+        ...(data.currentPeriodEnd !== undefined && {
+          currentPeriodEnd: data.currentPeriodEnd,
+        }),
+        ...(data.cancelledAtPeriodEnd !== undefined && {
+          cancelledAtPeriodEnd: data.cancelledAtPeriodEnd,
+        }),
+      },
+    });
+
+    return this.toDomainSubscription(updatedSub);
+  }
+
+  async findAllActivePlans(): Promise<SubscriptionPlanRecord[]> {
+    const plans = await this.prisma.subscriptionPlan.findMany({
+      where: { isActive: true },
+      orderBy: { amount: 'asc' },
+    });
+
+    return plans.map((plan) => ({
+      id: plan.id,
+      code: plan.code,
+      name: plan.name,
+      description: plan.description ?? undefined,
+      amount: plan.amount,
+      currency: plan.currency,
+      interval: plan.interval,
+      providerPlanId: plan.providerPlanId,
+      aiFeaturesJson: plan.aiFeaturesJson,
+      isActive: plan.isActive,
+    }));
   }
 }

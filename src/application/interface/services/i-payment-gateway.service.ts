@@ -24,6 +24,20 @@ export interface VerifiedWebhookEvent {
   data: Record<string, any>;
 }
 
+export interface CreateRecurringPriceInput {
+  planCode: string;
+  planName: string;
+  description?: string | null;
+  amount: number;
+  currency: string;
+  interval: 'MONTHLY' | 'YEARLY';
+}
+
+export interface CancelSubscriptionInput {
+  providerSubscriptionId: string;
+  cancelAtPeriodEnd?: boolean;
+}
+
 export interface IPaymentGatewayService {
   createCheckoutSession(
     input: CreateCheckOutSessionInput
@@ -33,4 +47,7 @@ export interface IPaymentGatewayService {
     rawBoy: Buffer | string,
     signature: string
   ): Promise<VerifiedWebhookEvent>;
+
+  createRecurringPrice(input: CreateRecurringPriceInput): Promise<string>;
+  cancelSubscription(input: CancelSubscriptionInput): Promise<void>;
 }

@@ -38,9 +38,9 @@ export class HandleStripeWebhookUseCase implements IHandleStripeWebhookUseCase {
     switch (event.eventType) {
       case 'checkout.session.completed': {
         const stripeSessionId = eventData.id as string;
-        const subscriptionId = eventData.metaData?.subscriptionId as
+        const subscriptionId = eventData.metadata?.subscriptionId as
           string | undefined;
-        const userId = eventData.metaData?.userId as string | undefined;
+        const userId = eventData.metadata?.userId as string | undefined;
         const stripeSubscriptionId =
           typeof eventData.subscription === 'string'
             ? eventData.subscription

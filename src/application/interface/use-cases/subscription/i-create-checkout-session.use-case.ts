@@ -1,5 +1,5 @@
 import { SubscriptionStatus } from '../../../../domain/entities/subscription.entity';
-import { CreateCheckoutSessionDTO } from '../../../use-case/subscription/create-checkout-session.use-case';
+import { CreateCheckoutSessionDTO } from '../../../dtos/subscription/create-checkout-session.dto';
 
 export interface ICreateCheckoutSessionUseCase {
   execute(dto: CreateCheckoutSessionDTO): Promise<

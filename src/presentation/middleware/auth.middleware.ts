@@ -58,8 +58,6 @@ export const authMiddleware: IAuthMiddleware = (tokenTool: ITokenService) => {
 
       req.user = decodedUser;
 
-      // console.log(req.user)
-
       next();
     } catch (_error) {
       res.status(StatusCode.UNAUTHORIZED).json({

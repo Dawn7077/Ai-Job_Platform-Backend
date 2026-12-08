@@ -30,7 +30,15 @@ export const TYPES = {
   IRedisService: Symbol.for('IRedisService'),
   IEmailService: Symbol.for('IEmailService'),
   IGoogleAuthService: Symbol.for('IGoogleAuthService'),
+
+  //Subscription UseCases
+  IHandleStripeWebhookUseCase: Symbol.for('IHandleStripeWebhookUseCase'),
+  ICreateCheckoutSessionUseCase: Symbol.for('ICreateCheckoutSessionUseCase'),
+  IGetCurrentSubscriptionUseCase: Symbol.for('IGetCurrentSubscriptionUseCase'),
   IPaymentGatewayService: Symbol.for('IPaymentGatewayService'),
+  ICreateSubscriptionPlanUseCase: Symbol.for('ICreateSubscriptionPlanUseCase'),
+  ICancelSubscriptionUseCase: Symbol.for('ICancelSubscriptionUseCase'),
+  IListSubscriptionPlansUseCase: Symbol.for('IListSubscriptionPlansUseCase'),
 
   // AI & Storage services
   GatewayModel: Symbol.for('GatewayModel'),
@@ -52,10 +60,6 @@ export const TYPES = {
   IResetPasswordUseCase: Symbol.for('IResetPasswordUseCase'),
   IReapplyVerificationUseCase: Symbol.for('IReapplyVerificationUseCase'),
   IGetMeUseCase: Symbol.for('IGetMeUseCase'),
-
-  //Subscription UseCases
-  IHandleStripeWebhookUseCase: Symbol.for('IHandleStripeWebhookUseCase'),
-  ICreateCheckoutSessionUseCase: Symbol.for('ICreateCheckoutSessionUseCase'),
 
   //Candidate Use Cases
   IGetActiveJobsUseCase: Symbol.for('IGetActiveJobsUseCase'),

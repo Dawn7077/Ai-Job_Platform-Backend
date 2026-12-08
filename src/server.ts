@@ -94,7 +94,8 @@ async function startApp() {
   const applicationRoutes = ApplicationRouter(applicationController, tokenTool);
   const subscriptionRoutes = SubscriptionRoutes(
     subscriptionController,
-    authMiddleware
+    authMiddleware,
+    tokenTool
   );
 
   app.use('/user', userRoutes); // for public auth routes

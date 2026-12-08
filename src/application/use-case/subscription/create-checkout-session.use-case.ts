@@ -10,13 +10,14 @@ import {
   PaymentTransaction,
 } from '../../../domain/entities/payment-transaction.entity';
 import { ICreateCheckoutSessionUseCase } from '../../interface/use-cases/subscription/i-create-checkout-session.use-case';
+import { CreateCheckoutSessionDTO } from '../../dtos/subscription/create-checkout-session.dto';
 
-export interface CreateCheckoutSessionDTO {
-  userId: string;
-  userEmail?: string;
-  planCode: string;
-  idempotencyKey?: string;
-}
+// export interface CreateCheckoutSessionDTO {
+//   userId: string;
+//   userEmail?: string;
+//   planCode: string;
+//   idempotencyKey?: string;
+// }
 
 @injectable()
 export class CreateCheckoutSessionUseCase implements ICreateCheckoutSessionUseCase {

@@ -26,6 +26,14 @@ app.use(
   })
 );
 
-app.use(express.json());
+app.use((req, res, next) => {
+  if (
+    req.originalUrl === '/subscription/webhook' ||
+    req.originalUrl === '/subscription/webhooks/stripe'
+  ) {
+    return next();
+  }
+  return express.json()(req, res, next);
+});
 
 export default app;

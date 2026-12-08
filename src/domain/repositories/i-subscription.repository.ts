@@ -1,15 +1,40 @@
 import { PaymentTransaction } from '../entities/payment-transaction.entity';
-import { Subscription } from '../entities/subscription.entity';
+import {
+  Subscription,
+  SubscriptionStatus,
+} from '../entities/subscription.entity';
 
 export interface SubscriptionPlanRecord {
   id: string;
   code: string;
   name: string;
+  description?: string;
   amount: number;
   currency: string;
   interval: 'MONTHLY' | 'YEARLY';
   providerPlanId: string | null;
+  aiFeaturesJson?: any;
   isActive: boolean;
+}
+
+export interface CreatePlanRepoInput {
+  code: string;
+  name: string;
+  description?: string;
+  amount: number;
+  currency: string;
+  interval: 'MONTHLY' | 'YEARLY';
+  providerPlanId: string | null;
+  aiFeatureJson?: Record<string, any>;
+  isActive: boolean;
+}
+
+export interface UpdateSubscriptionData {
+  providerSubscriptionId?: string | null;
+  status?: SubscriptionStatus;
+  currentPeriodStart?: Date | null;
+  currentPeriodEnd?: Date | null;
+  cancelledAtPeriodEnd: boolean;
 }
 
 export interface ISubscriptionRepository {
@@ -43,4 +68,11 @@ export interface ISubscriptionRepository {
   }): Promise<{
     alreadyProcessed: boolean;
   }>;
+  createSubsPlan(input: CreatePlanRepoInput): Promise<SubscriptionPlanRecord>;
+  findPlanByCode(code: string): Promise<SubscriptionPlanRecord | null>;
+  updateSubscriptionById(
+    id: string,
+    data: UpdateSubscriptionData
+  ): Promise<Subscription>;
+  findAllActivePlans(): Promise<SubscriptionPlanRecord[]>;
 }
